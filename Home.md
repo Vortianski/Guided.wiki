@@ -9,6 +9,7 @@ Guidebooks are fully defined through Resource Packs, so no programming knowledge
 |---|---|
 | [Welcome](Home) | Welcome page |
 | [Getting Started](Getting-Started) | Creating your first guidebook |
+| [Obtaining Guidebooks](Obtaining-Guidebooks) | Crafting, loot tables and advancement rewards |
 | [Book Definition](Book-Definition) | Defining and customizing your guidebook |
 | [Categories](Categories) | Creating and organizing categories |
 | [Entries](Entries) | Creating entries and connecting them |

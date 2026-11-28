@@ -88,6 +88,18 @@ Example `pack.mcmeta` definition:
 }
 ```
 
+## Naming your guidebook item
+The `name` parameter in `book.json` defines the name displayed inside the guidebook interface. To change the name of the guidebook item itself, create `assets/example/lang/en_us.json` with the following translation:
+```json
+{
+    "guided.example.book_id": "My First Guidebook"
+}
+```
+
+The translation key follows the `guided.<namespace>.<book_id>` format. Replace `example` and `book_id` with your own namespace and book identifier.
+
+This step is optional. For more information see [Localization](https://github.com/Vortianski/Guided/wiki/Localization).
+
 ## Testing your guidebook
 Enable your resource pack in Minecraft. If it is already enabled, press `F3 + T` to reload it after making changes.
 

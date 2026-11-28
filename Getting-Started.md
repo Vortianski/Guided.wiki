@@ -113,3 +113,8 @@ Replace `example:book_id` with your own namespace and book identifier if you use
 Open your guidebook. You should see the Getting Started category containing the Welcome entry. Open the entry to view your first text page.
 
 You have now created your first guidebook! To customize it further, continue to the [Book Definition](https://github.com/Vortianski/Guided/wiki/Book-Definition) documentation.
+
+## Obtaining your guidebook in survival
+The `/give` command is useful for testing, but players can also obtain guidebooks through crafting recipes, loot tables and advancement rewards. You can even give a guidebook to every player automatically when they first join a world.
+
+These methods use data packs rather than resource packs and do not require additional Java code. For examples see [Obtaining Guidebooks](https://github.com/Vortianski/Guided/wiki/Obtaining-Guidebooks).

@@ -10,7 +10,7 @@ All parameters are listed below. Except for `type` and `definition`, parameters 
 |---|---|---|---|---|---|
 | `type` | string | Yes | — | ID of page type. | Page object |
 | `definition` | json object | Yes | — | Contains page parameters. | Page object |
-| `title` | boolean | No | false | Displays the entry name and divider above the page. | All |
+| `title` | boolean / string | No | false | Displays a title and divider above the page. Set to `true` to display the entry name, `false` to hide the title, or a string to display custom text or a translation key. | All |
 | `condition` | json object | No | Always passes | Condition controlling page visibility. | All |
 | `provider_type` | string | No | `guided:hide` | Provider used when the condition fails. | All |
 | `alternative` | json object | For alternative provider | `null` | Replacement page object. | All |

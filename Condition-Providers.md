@@ -13,9 +13,11 @@ Guided offers condition providers that allow you to control the visibility of en
 | `statistic` | `string` | For `guided:stat` | — | ID of statistic to check |
 | `comparison` | `string` | For `guided:stat` | — | Comparison operator |
 | `value` | `integer` | For `guided:stat` | — | Value to compare statistic against |
+| `mod` | `string` | For `guided:modid` | — | Mod to look for |
+| `game_mode` | `string` | For `guided:game_mode` | — | Game mode to compare against |
 
 ## Condition provider types
-Guided offers 8 built-in condition providers:
+Guided offers 11 built-in condition providers:
 - `guided:true` - Always passes
 - `guided:false` - Always fails
 - `guided:and` - All conditions must pass
@@ -24,6 +26,9 @@ Guided offers 8 built-in condition providers:
 - `guided:advancement` - Player must have completed an advancement
 - `guided:item` - Player must have picked up an item at least once
 - `guided:stat` - Player statistic must satisfy a comparison
+- `guided:modid` - Mod should be present for this condition to pass
+- `guided:game_mode` - Players game mode should match condition
+- `guided:hardcore` - World should be hardcore
 
 ## Using conditions
 To add a condition to your entry use the `condition` parameter. If the condition fails, the entry will not be displayed. If no condition is specified, the entry is visible by default.
@@ -208,6 +213,43 @@ Some available statistic types:
 | `minecraft:custom` | `minecraft:play_time` | Custom statistics |
 
 Statistic values use Minecraft's raw units. For example, `minecraft:play_time` is measured in ticks, not seconds.
+
+## MODID
+The `guided:modid` provider checks whether player has defined mod installed on client
+
+Example definition:
+```json
+{
+  "type": "guided:modid",
+  "mod": "guided"
+}
+```
+
+## GAME MODE
+The `guided:game_mode` provider checks players game mode and compares against definition in condition<br>
+Available parameters:
+- `survival`
+- `creative`
+- `spectator`
+- `adventure`
+
+Example definition:
+```json
+{
+   "type": "guided:game_mode",
+   "game_mode": "survival"
+}
+```
+
+## HARDCORE 
+The `guided:hardcore` checks if your world is hardcore
+
+Example definition:
+```json
+{
+   "type": "guided:hardcore"
+}
+```
 
 ## Combining conditions
 You can nest condition providers inside each other to create more complex progression requirements.

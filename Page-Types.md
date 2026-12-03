@@ -1,10 +1,12 @@
 # Working with Page Types
 
-Guided offers 16 built-in page types. Each page is defined inside the `pages` array of your entry. A page contains its `type` and a `definition` object, which stores its parameters.
+Guided offers 21 built-in page types. Each page is defined inside the `pages` array of your entry. A page contains its `type` and a `definition` object, which stores its parameters.
 
 ## Parameters
 
 All parameters are listed below. Except for `type` and `definition`, parameters belong inside the `definition` object. Dotted paths and `[]` indicate fields inside nested objects or arrays. Page types in the last column use the `guided:` namespace. Required fields apply only to the specified page types.
+
+In the last column, "recipe pages" means `shaped_crafting`, `shapeless_crafting`, `smelting`, `smoking` and `blasting`, and "registry pages" means `registry_shaped_crafting`, `registry_shapeless_crafting`, `registry_smelting`, `registry_smoking` and `registry_blasting`.
 
 | Parameter | Type | Required | Default | Description | Page types |
 |---|---|---|---|---|---|
@@ -14,7 +16,7 @@ All parameters are listed below. Except for `type` and `definition`, parameters 
 | `condition` | json object | No | Always passes | Condition controlling page visibility. | All |
 | `provider_type` | string | No | `guided:hide` | Provider used when the condition fails. | All |
 | `alternative` | json object | For alternative provider | `null` | Replacement page object. | All |
-| `text` | string | No | Empty | Translated or literal text. | text, image, gallery, entity, itemstack, multiblock, advancement, link, shaped_crafting, shapeless_crafting, smelting, smoking, blasting, recipe_list |
+| `text` | string | No | Empty | Translated or literal text. | text, image, gallery, entity, itemstack, multiblock, advancement, link, recipe pages, registry pages, recipe_list |
 | `items` | array of strings | Yes | — | List items, translated individually. | list |
 | `ordered` | boolean | No | false | Number items instead of bullets. | list |
 | `image` | texture ID | Yes | — | Image PNG path. | image |
@@ -62,14 +64,15 @@ All parameters are listed below. Except for `type` and `definition`, parameters 
 | `buttons[].texture` | sprite ID | No | `guided:widgets/link_button` | Button background. | link |
 | `pattern` | array of strings | Yes | — | Up to three rows. | shaped_crafting |
 | `key` | object | Yes | — | Maps single-character symbols to item values. | shaped_crafting |
-| `result` | item ID or stack | For output | Empty | Output slot; required for meaningful recipe. | shaped_crafting, shapeless_crafting, smelting, smoking, blasting |
-| `show_tooltip` | boolean | No | true | Enable slot tooltips. | shaped_crafting, shapeless_crafting, smelting, smoking, blasting |
+| `result` | item ID or stack | For output | Empty | Output slot; required for meaningful recipe. | recipe pages |
+| `show_tooltip` | boolean | No | true | Enable slot tooltips. | recipe pages, registry pages |
 | `ingredients` | array of item values | Yes | — | Input slots. | shapeless_crafting |
 | `ingredient` | item ID or stack | For input | Empty | Input slot; required for meaningful recipe. | smelting, smoking, blasting |
 | `cooking_time` | integer | No | 200 | Displayed duration in ticks. | smelting |
 | `cooking_time` | integer | No | 100 | Displayed duration in ticks. | smoking, blasting |
-| `recipe_type` | resource ID | Yes | — | One of the five recipe types above. | recipe_list |
-| `recipes` | array of definition objects | Yes | — | Nonempty list of recipe definitions, without type/definition wrapper. | recipe_list |
+| `recipe` | recipe ID | Yes | — | ID of a recipe in the game's recipe registry, for example `minecraft:diamond_pickaxe`. Items, layout, result and cooking time are read from the recipe. | registry pages |
+| `recipe_type` | resource ID | Yes | — | One of the ten recipe or registry page types. `guided:recipe_list` is not allowed. | recipe_list |
+| `recipes` | array | Yes | — | Nonempty list. For recipe pages types, definition objects without the type/definition wrapper. For registry page types, recipe ID strings or objects containing `recipe`. | recipe_list |
 | `interval` | integer | No | 60 | Ticks between recipes; minimum 1. | recipe_list |
 | `show_tooltip` | boolean | No | Selected recipe default | Overrides selected recipe tooltip setting. | recipe_list |
 | `image` | texture ID | No | Absent | Optional image stretched to fill the page. | empty |
@@ -297,7 +300,11 @@ Example definition:
 ```
 
 ## Recipe pages
-Recipe pages display recipes defined in your guidebook JSON. They do not load recipes from the server. Use an item ID or an ItemStack object with `id`, optional `count` and optional `components` for each item. Use `null` for empty slots. Recipe IDs and ingredient tags are not resolved. Hold Shift while hovering over an item to display its ID.
+Guided has two kinds of recipe pages. Recipe pages (`shaped_crafting`, `shapeless_crafting`, `smelting`, `smoking`, `blasting`) display a recipe defined entirely in your guidebook JSON and do not load anything from the game. Registry pages (`registry_shaped_crafting`, `registry_shapeless_crafting`, `registry_smelting`, `registry_smoking`, `registry_blasting`) look a recipe up by its ID in the game's recipe registry, so modded and data pack recipes show up without being copied into the guidebook.
+
+Hold Shift while hovering over an item to display its ID. Both kinds support `show_tooltip`.
+
+For recipe pages, use an item ID or an ItemStack object with `id`, optional `count` and optional `components` for each item. Use `null` for empty slots. Recipe IDs and ingredient tags are not resolved on these pages.
 
 ### `guided:shaped_crafting`
 Draws up to 3 rows × 3 columns. Unmapped symbols are empty.
@@ -381,10 +388,89 @@ Example definition:
 }
 ```
 
-### `guided:recipe_list`
-Cycles explicit recipes of a single supported type. Nested recipe lists are not supported.
+## Registry recipe pages
+Registry pages take a single `recipe` parameter, the ID of a recipe known to the client. The layout, ingredients, result and cooking time are all read from that recipe, so `pattern`, `key`, `ingredients`, `ingredient`, `result` and `cooking_time` are not used.
+
+Behavior shared by all five registry pages:
+- The page type must match the recipe. A `registry_shaped_crafting` page pointing at a shapeless recipe, or a `registry_smelting` page pointing at a blasting recipe, shows an empty page.
+- An unknown or missing recipe ID shows an empty page.
+- Shaped recipes smaller than 3 × 3 keep their own shape. Larger grids are cut to 3 × 3.
+- Ingredients that accept several items, such as tags like planks, currently display the first matching item.
+- Cooking pages display the cooking time stored in the recipe.
+- Registry pages use the same background sprites as their non-registry counterparts, so style texture overrides for `shaped_crafting`, `shapeless_crafting`, `smelting`, `smoking` and `blasting` apply to both.
+
+### `guided:registry_shaped_crafting`
+Shaped crafting recipe looked up by ID.
 
 Example definition:
+```json
+{
+  "type": "guided:registry_shaped_crafting",
+  "definition": {
+    "recipe": "minecraft:diamond_pickaxe",
+    "text": "Diamond pickaxe"
+  }
+}
+```
+
+### `guided:registry_shapeless_crafting`
+Shapeless crafting recipe looked up by ID.
+
+Example definition:
+```json
+{
+  "type": "guided:registry_shapeless_crafting",
+  "definition": {
+    "recipe": "minecraft:writable_book"
+  }
+}
+```
+
+### `guided:registry_smelting`
+Furnace recipe looked up by ID. The recipe must be a smelting recipe.
+
+Example definition:
+```json
+{
+  "type": "guided:registry_smelting",
+  "definition": {
+    "recipe": "minecraft:iron_ingot_from_smelting_raw_iron"
+  }
+}
+```
+
+### `guided:registry_smoking`
+Smoker recipe looked up by ID. The recipe must be a smoking recipe.
+
+Example definition:
+```json
+{
+  "type": "guided:registry_smoking",
+  "definition": {
+    "recipe": "minecraft:cooked_beef_from_smoking"
+  }
+}
+```
+
+### `guided:registry_blasting`
+Blast furnace recipe looked up by ID. The recipe must be a blasting recipe.
+
+Example definition:
+```json
+{
+  "type": "guided:registry_blasting",
+  "definition": {
+    "recipe": "minecraft:iron_ingot_from_blasting_raw_iron"
+  }
+}
+```
+
+## Recipe lists
+
+### `guided:recipe_list`
+Cycles through recipes of a single type. `recipe_type` can be any of the five recipe page types or any of the five registry page types. Nested recipe lists are not supported.
+
+With a recipe page type, `recipes` holds definition objects:
 ```json
 {
   "type": "guided:recipe_list",
@@ -405,11 +491,31 @@ Example definition:
 }
 ```
 
+With a registry page type, `recipes` holds recipe IDs. Each entry can be a plain string or an object with a `recipe` field, and both forms can be mixed:
+```json
+{
+  "type": "guided:recipe_list",
+  "definition": {
+    "recipe_type": "guided:registry_shaped_crafting",
+    "interval": 40,
+    "recipes": [
+      "minecraft:diamond_pickaxe",
+      {
+        "recipe": "minecraft:diamond_axe"
+      },
+      "minecraft:diamond_shovel"
+    ]
+  }
+}
+```
+
+A broken entry in a registry list, such as an unknown recipe ID, shows an empty page for its turn in the cycle and does not affect the other entries. When `show_tooltip` is set on the list, it overrides the setting of the selected recipe.
+
 ## Preview controls
 Entity, item and multiblock previews support left-button rotation. Scroll zoom is enabled by default for entities and multiblocks; right-button panning is enabled by default for multiblocks. Use `can_scale` and `can_drag` to change these defaults. After inactivity, model views return toward their default orientation and scale.
 
 ## Recipe textures
-Recipe sprites use a logical size of 100 × 70 pixels. In the updated crafting layout, input slots are 16 × 16 pixels at X = 4, 21, 38 and Y = 8, 25, 42. The output starts at (80, 24). Cooking inputs start at (21, 24). See [Styles](Styles) for texture overrides.
+Recipe sprites use a logical size of 100 × 70 pixels. In the updated crafting layout, input slots are 16 × 16 pixels at X = 4, 21, 38 and Y = 8, 25, 42. The output starts at (80, 24). Cooking inputs start at (21, 24). Registry pages share these sprites and this layout with their non-registry counterparts. See [Styles](Styles) for texture overrides.
 
 ## Localization and formatting
 Page text and supported tooltips can use translation keys and formatting tags. See [Localization](Localization) and [Text Formatting](Text-Formatting).
